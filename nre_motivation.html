@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Hawaida Aamna — Tomorrow Is Yours</title>
+<style>
+  /* ==================== IMPORTS ==================== */
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;700&display=swap');
+
+  /* ==================== VARIABLES ==================== */
+  :root {
+    --neon-blue: #00d4ff;
+    --neon-green: #00ff88;
+    --neon-gold: #ffd700;
+    --deep-black: #020408;
+    --card-glass: rgba(0, 212, 255, 0.05);
+    --border-glow: rgba(0, 212, 255, 0.3);
+    --text-main: #e8f4ff;
+    --text-dim: #7aaabb;
+    --danger-red: #ff3355;
+    --sacred-green: #00c96e;
+  }
+
+  /* ==================== RESET ==================== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--deep-black); font-family: 'Space Mono', monospace; color: var(--text-main); cursor: default; }
+
+  /* ==================== PARTICLE CANVAS ==================== */
+  #particle-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ==================== PAGES ==================== */
+  .page {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    opacity: 0; pointer-events: none; z-index: 10;
+    transition: opacity 0.1s;
+    padding: 20px;
+    overflow: hidden;
+  }
+  .page.active { opacity: 1; pointer-events: all; }
+
+  /* ==================== TRANSITIONS ==================== */
+  .page-enter { animation: pageEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .page-exit { animation: pageExit 0.6s cubic-bezier(0.7, 0, 0.84, 0) forwards; }
+
+  @keyframes pageEnter {
+    from { opacity: 0; transform: translateY(40px) scale(0.96); filter: blur(12px); }
+    to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  @keyframes pageExit {
+    from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    to   { opacity: 0; transform: translateY(-40px) scale(1.04); filter: blur(16px); }
+  }
+
+  /* ==================== ECG LINE ==================== */
+  .ecg-container {
+    position: fixed; bottom: 0; left: 0; width: 100%; height: 80px;
+    opacity: 0.25; pointer-events: none; z-index: 5;
+  }
+  .ecg-svg { width: 200%; height: 100%; animation: ecgScroll 4s linear infinite; }
+  @keyframes ecgScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ==================== GLOW BUTTON ==================== */
+  .glow-btn {
+    position: relative; padding: 18px 48px;
+    background: transparent;
+    border: 2px solid var(--neon-blue);
+    color: var(--neon-blue);
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(14px, 2.5vw, 18px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(0,212,255,0.3), inset 0 0 20px rgba(0,212,255,0.05);
+    margin-top: 40px;
+    text-align: center;
+    max-width: 90vw;
+  }
+  .glow-btn::before {
+    content: '';
+    position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+  .glow-btn:hover::before { left: 100%; }
+  .glow-btn:hover {
+    background: rgba(0,212,255,0.1);
+    box-shadow: 0 0 40px rgba(0,212,255,0.6), 0 0 80px rgba(0,212,255,0.3), inset 0 0 30px rgba(0,212,255,0.1);
+    transform: scale(1.02);
+  }
+  .glow-btn:active { transform: scale(0.98); }
+  .glow-btn.green {
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+    box-shadow: 0 0 20px rgba(0,255,136,0.3), inset 0 0 20px rgba(0,255,136,0.05);
+  }
+  .glow-btn.green:hover {
+    background: rgba(0,255,136,0.1);
+    box-shadow: 0 0 40px rgba(0,255,136,0.6), 0 0 80px rgba(0,255,136,0.3);
+  }
+  .glow-btn.gold {
+    border-color: var(--neon-gold);
+    color: var(--neon-gold);
+    box-shadow: 0 0 20px rgba(255,215,0,0.3);
+  }
+  .glow-btn.gold:hover {
+    background: rgba(255,215,0,0.1);
+    box-shadow: 0 0 60px rgba(255,215,0,0.7), 0 0 120px rgba(255,215,0,0.4);
+  }
+
+  /* ==================== GLASS CARD ==================== */
+  .glass-card {
+    background: var(--card-glass);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    max-width: min(700px, 90vw);
+    width: 100%;
+    box-shadow: 0 8px 60px rgba(0,212,255,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* ==================== PHOTO FRAME ==================== */
+  .photo-frame {
+    width: clamp(140px, 30vw, 220px);
+    height: clamp(140px, 30vw, 220px);
+    border-radius: 50%;
+    border: 3px solid var(--neon-blue);
+    box-shadow: 0 0 40px rgba(0,212,255,0.5), 0 0 80px rgba(0,212,255,0.2), inset 0 0 40px rgba(0,212,255,0.1);
+    overflow: hidden;
+    position: relative;
+    animation: photoPulse 3s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .photo-frame.gold-frame {
+    border-color: var(--neon-gold);
+    box-shadow: 0 0 60px rgba(255,215,0,0.6), 0 0 120px rgba(255,215,0,0.3), inset 0 0 40px rgba(255,215,0,0.1);
+    animation: photoPulseGold 3s ease-in-out infinite;
+  }
+  @keyframes photoPulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(0,212,255,0.5), 0 0 80px rgba(0,212,255,0.2); }
+    50% { box-shadow: 0 0 70px rgba(0,212,255,0.8), 0 0 140px rgba(0,212,255,0.4); }
+  }
+  @keyframes photoPulseGold {
+    0%, 100% { box-shadow: 0 0 60px rgba(255,215,0,0.6), 0 0 120px rgba(255,215,0,0.3); }
+    50% { box-shadow: 0 0 100px rgba(255,215,0,0.9), 0 0 200px rgba(255,215,0,0.5); }
+  }
+  .photo-placeholder {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle, rgba(0,212,255,0.15), rgba(0,212,255,0.03));
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px; color: var(--neon-blue); text-align: center; padding: 10px;
+  }
+  .photo-placeholder span { font-size: 28px; }
+  /* ── REPLACE PHOTO: swap the div.photo-placeholder with an <img> tag ── */
+
+  /* ==================== TYPEWRITER ==================== */
+  .typewriter { overflow: hidden; white-space: nowrap; border-right: 3px solid var(--neon-blue); animation: blink 0.8s step-end infinite; }
+  @keyframes blink { from, to { border-color: transparent; } 50% { border-color: var(--neon-blue); } }
+
+  /* ==================== PAGE 1 ==================== */
+  #p1 { background: radial-gradient(ellipse at center, rgba(0,10,20,0.9) 0%, var(--deep-black) 80%); }
+  #p1 .skull { font-size: clamp(48px, 10vw, 80px); animation: skullBounce 0.6s ease-in-out infinite alternate; display: inline-block; }
+  @keyframes skullBounce { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-15px) rotate(5deg); } }
+  #p1 .main-roast {
+    font-family: 'Orbitron', monospace; font-size: clamp(16px, 3.5vw, 28px);
+    font-weight: 700; text-align: center; line-height: 1.6;
+    color: var(--text-main); margin: 20px 0;
+    text-shadow: 0 0 30px rgba(0,212,255,0.4);
+    max-width: 700px;
+  }
+  #p1 .sub-roast {
+    font-size: clamp(13px, 2.5vw, 18px); text-align: center;
+    color: var(--text-dim); line-height: 1.8; max-width: 600px; margin-bottom: 10px;
+  }
+  #p1 .nre-quote {
+    font-family: 'Orbitron', monospace; font-size: clamp(12px, 2vw, 16px);
+    color: var(--danger-red); text-align: center; margin: 10px 0;
+    animation: redPulse 1.5s ease-in-out infinite;
+    text-shadow: 0 0 20px rgba(255,51,85,0.6);
+  }
+  @keyframes redPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  /* ERROR POPUP */
+  #error-popup {
+    position: fixed; top: 20px; right: 20px;
+    background: rgba(20,0,0,0.95);
+    border: 1px solid var(--danger-red);
+    border-radius: 8px; padding: 16px 20px;
+    box-shadow: 0 0 30px rgba(255,51,85,0.4);
+    z-index: 9999; max-width: 280px;
+    animation: popupSlide 0.4s ease;
+    display: none;
+  }
+  #error-popup.show { display: block; }
+  @keyframes popupSlide { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  #error-popup .err-title { font-family: 'Orbitron', monospace; font-size: 11px; color: var(--danger-red); margin-bottom: 6px; }
+  #error-popup .err-msg { font-size: 13px; color: #ff9999; }
+  #error-popup .err-close { position: absolute; top: 8px; right: 12px; cursor: pointer; color: var(--danger-red); font-size: 16px; }
+
+  /* ==================== PAGE 2 ==================== */
+  #p2 { background: radial-gradient(ellipse at 30% 50%, rgba(0,50,100,0.3) 0%, var(--deep-black) 70%); }
+  #p2 .doc-name {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(24px, 5vw, 52px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--neon-blue), #ffffff, var(--neon-blue));
+    background-size: 200% 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 3s ease infinite;
+    text-align: center; letter-spacing: 4px;
+    margin: 20px 0 10px;
+  }
+  @keyframes gradientShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  #p2 .doc-quote {
+    font-size: clamp(13px, 2vw, 17px); color: var(--text-dim);
+    text-align: center; font-style: italic;
+    max-width: 500px; line-height: 1.8; margin: 15px 0;
+  }
+  .dna-container {
+    position: absolute; width: 100%; height: 100%;
+    overflow: hidden; pointer-events: none; z-index: 1;
+  }
+  .dna-helix { position: absolute; opacity: 0.06; animation: dnaFloat 20s linear infinite; }
+
+  /* STETHOSCOPE HOLOGRAM */
+  .stetho-holo {
+    position: absolute; font-size: 120px; opacity: 0.04;
+    animation: holoRotate 15s linear infinite;
+    pointer-events: none; user-select: none;
+  }
+  @keyframes holoRotate { from { transform: rotate(0deg) scale(1); } to { transform: rotate(360deg) scale(1.1); } }
+  @keyframes dnaFloat { from { transform: translateY(100vh); } to { transform: translateY(-100vh); } }
+
+  /* ==================== PAGE 3 ==================== */
+  #p3 { background: radial-gradient(ellipse at center, rgba(0,60,30,0.4) 0%, rgba(0,20,10,0.8) 50%, var(--deep-black) 100%); }
+  #p3 .ayat-arabic {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: clamp(24px, 5vw, 48px);
+    color: var(--neon-green);
+    text-align: center; direction: rtl;
+    line-height: 1.8; margin: 16px 0;
+    text-shadow: 0 0 30px rgba(0,255,136,0.5);
+    animation: sacredGlow 3s ease-in-out infinite;
+  }
+  @keyframes sacredGlow {
+    0%,100% { text-shadow: 0 0 30px rgba(0,255,136,0.4); }
+    50% { text-shadow: 0 0 60px rgba(0,255,136,0.8), 0 0 100px rgba(0,255,136,0.3); }
+  }
+  #p3 .ayat-english { font-size: clamp(13px, 2vw, 17px); color: #aaffcc; text-align: center; font-style: italic; margin: 4px 0; }
+  #p3 .ayat-ref { font-size: 11px; color: rgba(0,255,136,0.5); text-align: center; margin-bottom: 20px; letter-spacing: 2px; }
+  #p3 .divider { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--neon-green), transparent); margin: 24px auto; }
+  #p3 .allah-text { font-family: 'Orbitron', monospace; font-size: clamp(14px, 2.5vw, 20px); color: var(--neon-green); text-align: center; opacity: 0.8; margin-top: 10px; }
+  .sacred-particles { position: absolute; width: 100%; height: 100%; pointer-events: none; }
+
+  /* ==================== PAGE 4 ==================== */
+  #p4 { background: radial-gradient(ellipse at center, rgba(30,0,0,0.5) 0%, var(--deep-black) 70%); }
+  .countdown-wrap { text-align: center; position: relative; z-index: 2; }
+  .countdown-label { font-family: 'Orbitron', monospace; font-size: 11px; color: var(--danger-red); letter-spacing: 6px; margin-bottom: 20px; animation: redPulse 1.5s ease-in-out infinite; }
+  .countdown-digits { display: flex; gap: clamp(10px, 3vw, 30px); align-items: center; justify-content: center; }
+  .cd-block { display: flex; flex-direction: column; align-items: center; }
+  .cd-num {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(48px, 12vw, 100px);
+    font-weight: 900;
+    color: var(--text-main);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(255,51,85,0.5), 0 0 80px rgba(255,51,85,0.2);
+    transition: all 0.3s ease;
+    min-width: clamp(80px, 18vw, 150px);
+    text-align: center;
+  }
+  .cd-unit { font-size: 10px; letter-spacing: 3px; color: var(--danger-red); margin-top: 8px; font-family: 'Orbitron', monospace; }
+  .cd-colon { font-family: 'Orbitron', monospace; font-size: clamp(36px, 8vw, 72px); color: var(--danger-red); animation: colonBlink 1s step-end infinite; margin-bottom: 20px; }
+  @keyframes colonBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.1; } }
+  .cd-urgency {
+    font-family: 'Orbitron', monospace; font-size: clamp(12px, 2.5vw, 18px);
+    color: var(--text-dim); margin-top: 30px;
+    text-align: center; letter-spacing: 2px;
+    transition: all 0.5s ease;
+    min-height: 30px;
+  }
+  .heartbeat-bg {
+    position: absolute; bottom: 80px; left: 0; width: 100%;
+    opacity: 0.12; pointer-events: none;
+  }
+  .heartbeat-svg { width: 100%; animation: ecgScroll 3s linear infinite; }
+
+  /* URGENCY PULSE */
+  .urgency-ring {
+    position: absolute;
+    width: 300px; height: 300px;
+    border: 1px solid rgba(255,51,85,0.3);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: ringPulse 2s ease-out infinite;
+    pointer-events: none;
+  }
+  .urgency-ring:nth-child(2) { animation-delay: 0.7s; }
+  .urgency-ring:nth-child(3) { animation-delay: 1.4s; }
+  @keyframes ringPulse {
+    from { transform: translate(-50%,-50%) scale(0.5); opacity: 0.6; }
+    to { transform: translate(-50%,-50%) scale(2.5); opacity: 0; }
+  }
+
+  /* ==================== PAGE 5 ==================== */
+  #p5 { background: radial-gradient(ellipse at center, rgba(0,5,15,0.95) 0%, var(--deep-black) 100%); }
+  .quote-cards { display: flex; flex-direction: column; gap: 16px; max-width: 650px; width: 100%; }
+  .q-card {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 12px;
+    padding: 20px 28px;
+    font-size: clamp(13px, 2vw, 16px);
+    color: var(--text-dim);
+    font-style: italic;
+    transform: translateX(-60px); opacity: 0;
+    transition: all 0.8s cubic-bezier(0.16,1,0.3,1);
+    position: relative; overflow: hidden;
+  }
+  .q-card::before {
+    content: '"';
+    position: absolute; top: -10px; left: 10px;
+    font-size: 80px; color: rgba(0,212,255,0.08);
+    font-family: serif; line-height: 1;
+  }
+  .q-card.visible { transform: translateX(0); opacity: 1; }
+  .q-card.visible:hover { border-color: rgba(0,212,255,0.4); background: rgba(0,212,255,0.08); color: var(--text-main); }
+  .final-banner {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 36px);
+    font-weight: 900; text-align: center;
+    color: var(--text-main);
+    line-height: 1.4; margin-top: 30px;
+    opacity: 0; transform: translateY(30px);
+    transition: all 1s ease 1.5s;
+    text-shadow: 0 0 30px rgba(0,212,255,0.4);
+  }
+  .final-banner.visible { opacity: 1; transform: translateY(0); }
+
+  /* ==================== PAGE 6 ==================== */
+  #p6 { background: radial-gradient(ellipse at center, rgba(20,15,0,0.8) 0%, var(--deep-black) 80%); text-align: center; }
+  #p6 .reveal-text {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 38px);
+    font-weight: 900; color: var(--neon-gold);
+    text-shadow: 0 0 40px rgba(255,215,0,0.6);
+    margin: 20px 0 10px;
+    opacity: 0; animation: none;
+  }
+  #p6 .story-text {
+    font-size: clamp(13px, 2vw, 17px); color: var(--text-dim);
+    line-height: 2; max-width: 600px; text-align: center;
+    opacity: 0;
+  }
+  #p6 .final-ayat {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: clamp(20px, 4vw, 36px);
+    color: var(--neon-gold); direction: rtl; text-align: center;
+    text-shadow: 0 0 30px rgba(255,215,0,0.5);
+    margin: 16px 0 4px; opacity: 0;
+  }
+  #p6 .final-ayat-eng { font-size: clamp(12px, 1.8vw, 15px); color: rgba(255,215,0,0.6); text-align: center; font-style: italic; opacity: 0; }
+
+  /* ==================== FLASH OVERLAY ==================== */
+  #flash {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: white; z-index: 9999;
+    pointer-events: none; opacity: 0;
+    transition: opacity 0.1s;
+  }
+
+  /* ==================== SUCCESS SCREEN ==================== */
+  #success-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--deep-black);
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; z-index: 10000;
+    text-align: center;
+  }
+  #success-screen.show { display: flex; }
+  #success-screen .success-text {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(20px, 5vw, 48px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-green), var(--neon-gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 2s ease infinite;
+    background-size: 200% 200%;
+    margin: 20px;
+    padding: 0 20px;
+    text-align: center;
+  }
+
+  /* ==================== CONFETTI ==================== */
+  .confetti-piece {
+    position: fixed; width: 8px; height: 8px;
+    top: -10px; border-radius: 2px;
+    pointer-events: none; z-index: 9998;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    from { transform: translateY(0) rotate(0deg); opacity: 1; }
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ==================== LOADING ==================== */
+  #loader {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--deep-black); z-index: 99999;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+  }
+  .loader-text { font-family: 'Orbitron', monospace; font-size: 12px; letter-spacing: 6px; color: var(--neon-blue); animation: loaderPulse 1.5s ease-in-out infinite; }
+  @keyframes loaderPulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+  .loader-bar { width: 200px; height: 2px; background: rgba(0,212,255,0.1); border-radius: 1px; overflow: hidden; }
+  .loader-fill { height: 100%; background: var(--neon-blue); border-radius: 1px; animation: loaderFill 2s ease forwards; box-shadow: 0 0 10px var(--neon-blue); }
+  @keyframes loaderFill { from { width: 0%; } to { width: 100%; } }
+
+  /* ==================== PROGRESS DOTS ==================== */
+  #progress { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 10px; }
+  .prog-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,212,255,0.2); border: 1px solid rgba(0,212,255,0.3); transition: all 0.3s ease; cursor: pointer; }
+  .prog-dot.active { background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); transform: scale(1.4); }
+
+  /* ==================== MOBILE HINT ==================== */
+  .swipe-hint { font-size: 11px; color: rgba(0,212,255,0.3); letter-spacing: 3px; margin-top: 20px; }
+
+  /* ==================== SCAN LINES ==================== */
+  .scanlines {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.01) 2px, rgba(0,212,255,0.01) 4px);
+    pointer-events: none; z-index: 1;
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 600px) {
+    .glass-card { padding: 24px 20px; }
+    #progress { display: none; }
+    .glow-btn { padding: 14px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCANLINES OVERLAY -->
+<div class="scanlines"></div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ECG LINE -->
+<div class="ecg-container">
+  <svg class="ecg-svg" viewBox="0 0 1440 80" preserveAspectRatio="none">
+    <polyline points="0,40 60,40 80,40 90,10 100,70 110,20 125,60 140,40 200,40 260,40 280,40 290,10 300,70 310,20 325,60 340,40 400,40 460,40 480,40 490,10 500,70 510,20 525,60 540,40 600,40 660,40 680,40 690,10 700,70 710,20 725,60 740,40 800,40 860,40 880,40 890,10 900,70 910,20 925,60 940,40 1000,40 1060,40 1080,40 1090,10 1100,70 1110,20 1125,60 1140,40 1200,40 1260,40 1280,40 1290,10 1300,70 1310,20 1325,60 1340,40 1440,40 1500,40 1520,40 1530,10 1540,70 1550,20 1565,60 1580,40 1640,40 1700,40 1720,40 1730,10 1740,70 1750,20 1765,60 1780,40 1840,40 1900,40 1920,40 1930,10 1940,70 1950,20 1965,60 1980,40 2040,40 2100,40 2120,40 2130,10 2140,70 2150,20 2165,60 2180,40 2240,40 2300,40 2320,40 2330,10 2340,70 2350,20 2365,60 2380,40 2440,40 2880,40"
+      fill="none" stroke="rgba(0,212,255,0.6)" stroke-width="1.5"/>
+  </svg>
+</div>
+
+<!-- PROGRESS DOTS -->
+<div id="progress">
+  <div class="prog-dot active" onclick="goToPage(0)"></div>
+  <div class="prog-dot" onclick="goToPage(1)"></div>
+  <div class="prog-dot" onclick="goToPage(2)"></div>
+  <div class="prog-dot" onclick="goToPage(3)"></div>
+  <div class="prog-dot" onclick="goToPage(4)"></div>
+  <div class="prog-dot" onclick="goToPage(5)"></div>
+</div>
+
+<!-- ERROR POPUP -->
+<div id="error-popup">
+  <div class="err-close" onclick="this.parentElement.classList.remove('show')">✕</div>
+  <div class="err-title">⚠ SYSTEM ERROR 404</div>
+  <div class="err-msg">Motivation.exe not found<br>Brain.dll is loading...</div>
+</div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-text">INITIALIZING DESTINY...</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div style="font-size:10px; color: rgba(0,212,255,0.3); letter-spacing:3px; margin-top:10px;">NRE PROTOCOL v1.0</div>
+</div>
+
+<!-- FLASH -->
+<div id="flash"></div>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="page active" id="p1">
+  <div style="position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,51,85,0.05),transparent);pointer-events:none;animation:ringPulse 3s ease-out infinite;"></div>
+
+  <div class="skull">💀</div>
+
+  <div style="height:16px;"></div>
+
+  <div class="main-roast" id="roast-line1" style="opacity:0;transition:opacity 0.8s ease;">
+    Bro... kal test hai aur tu abhi bhi<br>zinda memes scroll kar raha hai? 💀
+  </div>
+
+  <div style="height:12px;"></div>
+
+  <div class="sub-roast" id="roast-line2" style="opacity:0;transition:opacity 0.8s ease 0.8s;">
+    NRE tujhe dekh ke bol raha hai:
+  </div>
+  <div class="nre-quote" id="roast-line3" style="opacity:0;transition:opacity 0.8s ease 1.2s;">
+    "Beta tayari kar le warna<br>milte hain aglay saal 👋"
+  </div>
+
+  <div style="height:20px;"></div>
+
+  <button class="glow-btn" id="p1-btn" style="opacity:0;transition:opacity 0.8s ease 2s;" onclick="nextPage()">
+    acha theek hai 😭 idhar daba
+  </button>
+  <div class="swipe-hint" id="p1-hint" style="opacity:0;transition:opacity 0.8s ease 2.5s;">[ TAP TO CONTINUE ]</div>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page" id="p2">
+  <div class="dna-container">
+    <div class="stetho-holo" style="top:10%;left:5%;">🩺</div>
+    <div class="stetho-holo" style="bottom:10%;right:5%;animation-direction:reverse;font-size:80px;animation-duration:20s;">⚕️</div>
+  </div>
+
+  <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:700px;width:100%;">
+    <!-- FRIEND PHOTO HERE — replace div.photo-placeholder with <img src="your-photo.jpg"> -->
+    <div class="photo-frame">
+      <img src="aamna.png" style="width:100%;height:100%;object-fit:cover;">
+        <span>📸</span>
+        <div>PHOTO</div>
+        <div style="font-size:9px;opacity:0.5;">Replace me</div>
+      </div>
+    </div>
+
+    <div class="doc-name" id="doc-name" style="opacity:0;transition:opacity 0.5s ease 0.5s;">
+      <!-- FRIEND NAME — change "DR HAWAIDA AAMNA" below -->
+      DR HAWAIDA AAMNA
+    </div>
+
+    <div class="doc-quote" id="doc-quote" style="opacity:0;transition:opacity 0.8s ease 1.2s;">
+      "Every doctor was once a tired student<br>who refused to quit."
+    </div>
+
+    <div id="scan-overlay" style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;color:rgba(0,212,255,0.4);margin-top:8px;opacity:0;transition:opacity 0.8s ease 1.8s;">
+      [ FUTURE DOCTOR IDENTIFIED ] ✓
+    </div>
+
+    <button class="glow-btn" id="p2-btn" style="opacity:0;transition:opacity 0.8s ease 2.2s;" onclick="nextPage()">
+      proof dekhna hai? tap here
+    </button>
+  </div>
+</div>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page" id="p3">
+  <svg class="sacred-particles" style="position:absolute;pointer-events:none;opacity:0.15;">
+    <defs>
+      <radialGradient id="sacredGrad">
+        <stop offset="0%" stop-color="#00ff88" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="50%" cy="50%" r="40%" fill="url(#sacredGrad)"/>
+  </svg>
+
+  <div class="glass-card" style="background:rgba(0,60,30,0.15);border-color:rgba(0,255,136,0.2);text-align:center;position:relative;z-index:2;">
+
+    <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:4px;color:rgba(0,255,136,0.5);margin-bottom:24px;">
+      ✦ WORDS FROM ALLAH ✦
+    </div>
+
+    <div class="ayat-arabic" id="a1-ar" style="opacity:0;transform:translateY(20px);transition:all 0.8s ease;">
+      فَإِنَّ مَعَ الْعُسْرِ يُسْرًا
+    </div>
+    <div class="ayat-english" id="a1-en" style="opacity:0;transition:opacity 0.8s ease 0.5s;">
+      Indeed, with hardship comes ease.
+    </div>
+    <div class="ayat-ref" id="a1-ref" style="opacity:0;transition:opacity 0.8s ease 0.8s;">
+      — SURAH ASH-SHARH 94:6
+    </div>
+
+    <div class="divider" id="div1" style="opacity:0;transition:opacity 0.8s ease 1.2s;"></div>
+
+    <div class="ayat-arabic" id="a2-ar" style="opacity:0;transform:translateY(20px);transition:all 0.8s ease 1.4s;">
+      وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ
+    </div>
+    <div class="ayat-english" id="a2-en" style="opacity:0;transition:opacity 0.8s ease 1.8s;">
+      And man will have only that for which he strives.
+    </div>
+    <div class="ayat-ref" id="a2-ref" style="opacity:0;transition:opacity 0.8s ease 2s;">
+      — SURAH AN-NAJM 53:39
+    </div>
+
+    <div class="divider" id="div2" style="opacity:0;transition:opacity 0.8s ease 2.2s;background:linear-gradient(90deg,transparent,var(--neon-green),transparent);"></div>
+
+    <div class="allah-text" id="allah-txt" style="opacity:0;transition:opacity 0.8s ease 2.5s;">
+      Allah never wastes sincere effort. 🌿
+    </div>
+  </div>
+
+  <button class="glow-btn green" id="p3-btn" style="opacity:0;transition:opacity 0.8s ease 3.2s;margin-top:30px;" onclick="nextPage()">
+    bas ab dil strong kar
+  </button>
+</div>
+
+<!-- ==================== PAGE 4 ==================== -->
+<div class="page" id="p4">
+  <div class="urgency-ring"></div>
+  <div class="urgency-ring"></div>
+  <div class="urgency-ring"></div>
+
+  <div class="heartbeat-bg">
+    <svg class="heartbeat-svg" viewBox="0 0 1440 60" preserveAspectRatio="none" height="60">
+      <polyline points="0,30 100,30 120,30 130,5 140,55 150,10 162,45 175,30 275,30 375,30 395,30 405,5 415,55 425,10 437,45 450,30 550,30 650,30 670,30 680,5 690,55 700,10 712,45 725,30 825,30 925,30 945,30 955,5 965,55 975,10 987,45 1000,30 1100,30 1200,30 1220,30 1230,5 1240,55 1250,10 1262,45 1275,30 1375,30 1440,30"
+        fill="none" stroke="rgba(255,51,85,0.8)" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="countdown-wrap">
+    <div class="countdown-label">⚠ TIME REMAINING UNTIL NRE ⚠</div>
+    <div class="countdown-digits">
+      <div class="cd-block">
+        <div class="cd-num" id="cd-h">00</div>
+        <div class="cd-unit">HOURS</div>
+      </div>
+      <div class="cd-colon">:</div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-m">00</div>
+        <div class="cd-unit">MINUTES</div>
+      </div>
+      <div class="cd-colon">:</div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-s">00</div>
+        <div class="cd-unit">SECONDS</div>
+      </div>
+    </div>
+    <div class="cd-urgency" id="urgency-msg">Future patients are waiting.</div>
+  </div>
+
+  <button class="glow-btn" style="border-color:var(--danger-red);color:var(--danger-red);box-shadow:0 0 20px rgba(255,51,85,0.3);margin-top:50px;" id="p4-btn" onclick="nextPage()">
+    ready for reality?
+  </button>
+</div>
+
+<!-- ==================== PAGE 5 ==================== -->
+<div class="page" id="p5">
+  <div style="max-width:700px;width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="quote-cards" id="quote-cards">
+      <div class="q-card" id="qc1">The pain of discipline is lighter than the weight of regret.</div>
+      <div class="q-card" id="qc2">Tomorrow's success is hidden inside tonight's effort.</div>
+      <div class="q-card" id="qc3">Legends are built when others are sleeping.</div>
+    </div>
+
+    <div class="final-banner" id="final-banner">
+      Kal sirf paper nahi...<br>
+      <span style="color:var(--neon-blue);">tera future betha hoga.</span>
+    </div>
+
+    <button class="glow-btn" id="p5-btn" style="opacity:0;transition:opacity 0.8s ease 3s;margin-top:30px;" onclick="nextPage()">
+      final message
+    </button>
+  </div>
+</div>
+
+<!-- ==================== PAGE 6 ==================== -->
+<div class="page" id="p6">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;max-width:680px;width:100%;">
+
+    <!-- FRIEND PHOTO HERE (golden version) -->
+    <div class="photo-frame gold-frame">
+<img src="aamna.png" style="width:100%;height:100%;object-fit:cover;">    
+    <span>👩‍⚕️</span>
+        <div>PHOTO</div>
+        <div style="font-size:9px;opacity:0.5;">Replace me</div>
+      </div>
+    </div>
+
+    <div class="reveal-text" id="r1">You were not made to be average.</div>
+
+    <div class="story-text" id="r2">
+      Years later,<br>
+      people will call you <strong style="color:var(--neon-gold);">Doctor.</strong><br><br>
+      They won't see tonight's struggle.<br><br>
+      But <strong style="color:var(--text-main);">YOU</strong> will remember<br>
+      that this was the night<br>
+      <em style="color:var(--neon-blue);">you chose not to quit.</em>
+    </div>
+
+    <div class="final-ayat" id="r3">وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ</div>
+    <div class="final-ayat-eng" id="r4">"My success is only by Allah."</div>
+
+    <button class="glow-btn gold" id="p6-btn" style="opacity:0;transition:opacity 0.8s ease 4s;" onclick="finalAction()">
+      Now close this and STUDY. 📖
+    </button>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div id="success-screen">
+  <div style="font-size:clamp(48px,15vw,120px);animation:skullBounce 0.5s ease-in-out infinite alternate;">🩺</div>
+  <div class="success-text">See you at success,<br>Doctor.</div>
+  <div style="font-family:'Orbitron',monospace;font-size:12px;color:rgba(0,212,255,0.4);letter-spacing:4px;margin-top:20px;text-align:center;padding:0 20px;">
+    DR HAWAIDA AAMNA — THE JOURNEY BEGINS NOW
+    <!-- FRIEND NAME: change above line -->
+  </div>
+</div>
+
+<script>
+/* ================================================
+   CONFIGURATION
+   ================================================ */
+// ── CHANGE COUNTDOWN TARGET: set the exam date/time here ──
+// Format: 'YYYY-MM-DDTHH:MM:SS' in local time
+// By default: tomorrow at 08:00 AM
+const examTime = (() => {
+  const t = new Date();
+  t.setDate(t.getDate() + 1);
+  t.setHours(8, 0, 0, 0);
+  return t;
+})();
+
+/* ================================================
+   STATE
+   ================================================ */
+let currentPage = 0;
+const totalPages = 6;
+const pages = Array.from(document.querySelectorAll('.page'));
+const progDots = Array.from(document.querySelectorAll('.prog-dot'));
+
+/* ================================================
+   LOADER
+   ================================================ */
+setTimeout(() => {
+  const loader = document.getElementById('loader');
+  loader.style.transition = 'opacity 0.8s ease';
+  loader.style.opacity = '0';
+  setTimeout(() => {
+    loader.style.display = 'none';
+    initPage0();
+  }, 800);
+}, 2200);
+
+/* ================================================
+   PAGE 0 INIT
+   ================================================ */
+function initPage0() {
+  // Show error popup after delay
+  setTimeout(() => {
+    const popup = document.getElementById('error-popup');
+    popup.classList.add('show');
+    setTimeout(() => popup.classList.remove('show'), 3000);
+  }, 800);
+
+  // Reveal roast lines
+  setTimeout(() => { document.getElementById('roast-line1').style.opacity = '1'; }, 400);
+  setTimeout(() => { document.getElementById('roast-line2').style.opacity = '1'; }, 1200);
+  setTimeout(() => { document.getElementById('roast-line3').style.opacity = '1'; }, 1600);
+  setTimeout(() => { document.getElementById('p1-btn').style.opacity = '1'; }, 2200);
+  setTimeout(() => { document.getElementById('p1-hint').style.opacity = '1'; }, 2700);
+}
+
+/* ================================================
+   PAGE NAVIGATION
+   ================================================ */
+function goToPage(idx) {
+  if (idx === currentPage || idx < 0 || idx >= totalPages) return;
+  const from = pages[currentPage];
+  const to = pages[idx];
+
+  from.classList.remove('active');
+  from.style.animation = '';
+  void from.offsetWidth;
+  from.style.animation = 'pageExit 0.6s cubic-bezier(0.7,0,0.84,0) forwards';
+
+  setTimeout(() => {
+    from.style.opacity = '0';
+    from.style.pointerEvents = 'none';
+    from.style.animation = '';
+
+    to.style.opacity = '0';
+    to.classList.add('active');
+    void to.offsetWidth;
+    to.style.animation = 'pageEnter 0.8s cubic-bezier(0.16,1,0.3,1) forwards';
+
+    progDots[currentPage]?.classList.remove('active');
+    currentPage = idx;
+    progDots[currentPage]?.classList.add('active');
+
+    onPageEnter(currentPage);
+  }, 500);
+}
+
+function nextPage() { goToPage(currentPage + 1); }
+
+/* ================================================
+   PAGE ENTER HOOKS
+   ================================================ */
+function onPageEnter(idx) {
+  if (idx === 1) initPage1();
+  if (idx === 2) initPage2();
+  if (idx === 3) initPage3();
+  if (idx === 4) initPage4();
+  if (idx === 5) initPage5();
+}
+
+function initPage1() {
+  setTimeout(() => { document.getElementById('doc-name').style.opacity = '1'; }, 600);
+  setTimeout(() => { document.getElementById('doc-quote').style.opacity = '1'; }, 1400);
+  setTimeout(() => { document.getElementById('scan-overlay').style.opacity = '1'; }, 2000);
+  setTimeout(() => { document.getElementById('p2-btn').style.opacity = '1'; }, 2400);
+}
+
+function initPage2() {
+  const els = ['a1-ar','a1-en','a1-ref','div1','a2-ar','a2-en','a2-ref','div2','allah-txt'];
+  const delays = [300,800,1100,1500,1800,2200,2500,2800,3100];
+  els.forEach((id, i) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }
+    }, delays[i]);
+  });
+  setTimeout(() => { document.getElementById('p3-btn').style.opacity = '1'; }, 3600);
+}
+
+function initPage3() {
+  // Countdown already running — just show the button
+  setTimeout(() => { document.getElementById('p4-btn').style.opacity = '1'; }, 500);
+}
+
+function initPage4() {
+  const cards = ['qc1','qc2','qc3'];
+  cards.forEach((id, i) => {
+    setTimeout(() => {
+      document.getElementById(id)?.classList.add('visible');
+    }, 300 + i * 400);
+  });
+  setTimeout(() => {
+    document.getElementById('final-banner')?.classList.add('visible');
+  }, 1600);
+  setTimeout(() => {
+    const btn = document.getElementById('p5-btn');
+    if (btn) btn.style.opacity = '1';
+  }, 3000);
+}
+
+function initPage5() {
+  const revealItems = [
+    { id: 'r1', delay: 500, transform: 'translateY(30px)' },
+    { id: 'r2', delay: 1200 },
+    { id: 'r3', delay: 2400 },
+    { id: 'r4', delay: 2800 },
+  ];
+  revealItems.forEach(({ id, delay }) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.transition = 'opacity 1s ease, transform 1s ease';
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      }
+    }, delay);
+  });
+  setTimeout(() => {
+    const btn = document.getElementById('p6-btn');
+    if (btn) btn.style.opacity = '1';
+  }, 4200);
+}
+
+/* ================================================
+   COUNTDOWN
+   ================================================ */
+const urgencyMessages = [
+  "Future patients are waiting.",
+  "Sleep later. Regret never.",
+  "This exam is temporary. Dr title is forever.",
+  "Every second counts now.",
+  "The struggle tonight creates the story tomorrow.",
+  "Pain is temporary. Dr. prefix is permanent."
+];
+let urgencyIdx = 0;
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = examTime - now;
+  if (diff <= 0) {
+    document.getElementById('cd-h').textContent = '00';
+    document.getElementById('cd-m').textContent = '00';
+    document.getElementById('cd-s').textContent = '00';
+    document.getElementById('urgency-msg').textContent = 'IT IS TIME. GO. NOW. 🩺';
+    return;
+  }
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+
+  const fmt = n => String(n).padStart(2, '0');
+  document.getElementById('cd-h').textContent = fmt(h);
+  document.getElementById('cd-m').textContent = fmt(m);
+  document.getElementById('cd-s').textContent = fmt(s);
+
+  // Urgency glow
+  const totalSecs = diff / 1000;
+  const cdNums = document.querySelectorAll('.cd-num');
+  if (totalSecs < 3600) {
+    cdNums.forEach(el => { el.style.color = 'var(--danger-red)'; el.style.textShadow = '0 0 60px rgba(255,51,85,0.8)'; });
+  } else if (totalSecs < 10800) {
+    cdNums.forEach(el => { el.style.color = '#ff8844'; el.style.textShadow = '0 0 40px rgba(255,136,68,0.6)'; });
+  }
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+setInterval(() => {
+  const el = document.getElementById('urgency-msg');
+  if (!el) return;
+  el.style.opacity = '0';
+  setTimeout(() => {
+    urgencyIdx = (urgencyIdx + 1) % urgencyMessages.length;
+    el.textContent = urgencyMessages[urgencyIdx];
+    el.style.transition = 'opacity 0.5s ease';
+    el.style.opacity = '1';
+  }, 400);
+}, 4000);
+
+/* ================================================
+   FINAL ACTION
+   ================================================ */
+function finalAction() {
+  const flash = document.getElementById('flash');
+  flash.style.opacity = '1';
+  setTimeout(() => { flash.style.opacity = '0'; }, 150);
+  setTimeout(() => { flash.style.opacity = '1'; }, 300);
+  setTimeout(() => { flash.style.opacity = '0'; }, 450);
+
+  // Confetti
+  const colors = ['#00d4ff','#00ff88','#ffd700','#ff3355','#ffffff'];
+  for (let i = 0; i < 120; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.width = (6 + Math.random() * 10) + 'px';
+      c.style.height = (6 + Math.random() * 10) + 'px';
+      c.style.animationDuration = (2 + Math.random() * 3) + 's';
+      c.style.animationDelay = Math.random() * 0.5 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 15);
+  }
+
+  setTimeout(() => {
+    const ss = document.getElementById('success-screen');
+    ss.classList.add('show');
+    ss.style.animation = 'pageEnter 0.8s cubic-bezier(0.16,1,0.3,1) forwards';
+  }, 600);
+}
+
+/* ================================================
+   PARTICLE SYSTEM
+   ================================================ */
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const particles = [];
+const PARTICLE_COUNT = 80;
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 2 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.opacity = Math.random() * 0.4 + 0.05;
+    this.color = Math.random() > 0.5 ? '0,212,255' : '0,255,136';
+    this.pulse = Math.random() * Math.PI * 2;
+  }
+  update() {
+    this.x += this.speedX; this.y += this.speedY;
+    this.pulse += 0.02;
+    this.opacity = (Math.sin(this.pulse) * 0.15 + 0.15);
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color},${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+// Connect nearby particles
+function drawConnections() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,212,255,${0.04 * (1 - dist / 100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* ================================================
+   MOUSE INTERACTION
+   ================================================ */
+let mouse = { x: -9999, y: -9999 };
+document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+document.addEventListener('touchmove', e => {
+  mouse.x = e.touches[0].clientX;
+  mouse.y = e.touches[0].clientY;
+}, { passive: true });
+
+/* ================================================
+   KEYBOARD NAV
+   ================================================ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goToPage(currentPage - 1);
+});
+
+/* ================================================
+   P4 BUTTON VISIBILITY (since p4 init is different)
+   ================================================ */
+// p4-btn is shown immediately when page 4 is entered via initPage3
+</script>
+</body>
+</html>
